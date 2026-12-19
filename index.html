@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evrak Çevir</title>
+<meta name="description" content="WhatsApp'tan gelen fotoğraf ya da PDF evrakı fotokopi görünümlü PDF'e ya da kopyalanabilir yazıya çevirir.">
+<meta name="theme-color" content="#13242e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Evrak Çevir">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fbfbf2;--ink:#13242e;--kart:#fff;--deniz:#bfe3ee;--kahve:#a8551b;--mor:#d6127e;--cizgi:#d8ddd3;--soluk:#4b5f69;--ust:#13242e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1c24;--ink:#e9f0f2;--kart:#13262f;--deniz:#1c3c4a;--kahve:#e08a4c;--mor:#ff3d9a;--cizgi:#26414e;--soluk:#9db2bb;--ust:#07131a}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--mor);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--ust);color:#fbfbf2;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px}
+.bar svg{flex:none}
+.bar h1{font-size:22px;line-height:1.05;font-weight:800;margin:0}
+.bar p{margin:2px 0 0;font-size:13px;opacity:.8}
+.bar .ayar{margin-left:auto;background:none;border:0;color:inherit;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+main{max-width:640px;margin:0 auto;padding:16px}
+</style>
+<header class="bar">
+  <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 10h24l10 10v34H16z" fill="#fbfbf2"/><path d="M40 10v10h10z" fill="#a8551b"/><rect x="21" y="27" width="20" height="3" rx="1.5" fill="#96a5ac"/><rect x="21" y="34" width="24" height="3" rx="1.5" fill="#96a5ac"/><rect x="21" y="41" width="16" height="3" rx="1.5" fill="#96a5ac"/><circle cx="50" cy="52" r="9" fill="#d6127e"/><path d="M46 52h8m-3-3.5 3.5 3.5-3.5 3.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><h1>Evrak Çevir</h1><p>Fotoğraf ya da PDF → PDF ya da yazı</p></div>
+  <button class="ayar" id="ayarAc" aria-label="Ayarlar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/></svg></button>
+</header>
+
+<main>
+
+<style>
+.giris{background:var(--deniz);border-radius:20px;padding:20px 18px 18px;margin-bottom:16px}
+.giris>svg{display:block;width:100%;height:auto;max-height:42vh}
+.giris h2{font-size:clamp(26px,7vw,34px);line-height:1.05;font-weight:800;margin:14px 0 6px}
+.giris p{margin:0 0 16px;color:var(--soluk)}
+.dugmeler{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:52px;border-radius:14px;border:2px solid var(--ink);background:var(--kart);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;text-align:center}
+.btn.dolu{background:var(--ink);color:var(--bg)}
+.btn.mor{background:var(--mor);border-color:var(--mor);color:#fff}
+.btn:disabled{opacity:.5}
+.ipucu{font-size:14px;color:var(--soluk);margin:12px 2px 0}
+</style>
+<section id="bos" class="giris">
+  <svg viewBox="0 0 360 170" role="img" aria-label="WhatsApp'tan gelen evrak PDF'e ve yazıya çevriliyor">
+    <rect x="8" y="20" width="118" height="132" rx="16" fill="#25d366" opacity=".18"/>
+    <path d="M30 36h56l14 14v86H30z" fill="#fbfbf2" stroke="#13242e" stroke-width="2"/>
+    <path d="M86 36v14h14z" fill="#a8551b"/>
+    <g fill="#96a5ac"><rect x="40" y="62" width="44" height="5" rx="2.5"/><rect x="40" y="74" width="52" height="5" rx="2.5"/><rect x="40" y="86" width="36" height="5" rx="2.5"/><rect x="40" y="98" width="48" height="5" rx="2.5"/></g>
+    <rect x="40" y="112" width="30" height="14" rx="3" fill="#13242e" opacity=".15" transform="rotate(-6 55 119)"/>
+    <path d="M140 86h58" stroke="#d6127e" stroke-width="5" stroke-linecap="round"/><path d="M188 74l14 12-14 12" stroke="#d6127e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(218 14)"><path d="M0 0h52l14 14v62H0z" fill="#fff" stroke="#13242e" stroke-width="2"/><path d="M52 0v14h14z" fill="#a8551b"/><rect x="8" y="46" width="50" height="20" rx="4" fill="#13242e"/><text x="33" y="61" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="14" fill="#fbfbf2">PDF</text><g fill="#96a5ac"><rect x="8" y="18" width="40" height="4" rx="2"/><rect x="8" y="28" width="48" height="4" rx="2"/></g></g>
+    <g transform="translate(218 96)"><rect width="134" height="62" rx="12" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="14" y="27" font-family="Overpass,sans-serif" font-weight="800" font-size="18" fill="#13242e">Aa</text><text x="44" y="27" font-family="Overpass,sans-serif" font-size="13" fill="#4b5f69">kopyala</text><rect x="14" y="38" width="106" height="5" rx="2.5" fill="#96a5ac"/><rect x="14" y="48" width="78" height="5" rx="2.5" fill="#96a5ac"/></g>
+  </svg>
+  <h2>Evrakı ekle, istediğin gibi çevir.</h2>
+  <p>WhatsApp'tan gelen fotoğrafı ya da PDF'i seç; fotokopi gibi temiz bir PDF ya da kopyalanabilir yazı al.</p>
+  <div class="dugmeler">
+    <button class="btn dolu" id="kameraBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotoğraf çek</button>
+    <button class="btn" id="dosyaBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h6l2 2h8v11H4z"/></svg>Dosya seç</button>
+  </div>
+  <p class="ipucu">Birden fazla fotoğraf seçersen hepsi tek evrak olur, sırayla sayfa sayfa.</p>
+</section>
+
+<style>
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:16px;margin-bottom:16px}
+.baslik{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.baslik h2{font-size:20px;font-weight:800;margin:0;line-height:1.1}
+.yazidugme{background:none;border:0;color:var(--kahve);font-weight:700;min-height:44px;padding:0 6px}
+.seri{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.sayfa{position:relative;flex:none;width:104px;scroll-snap-align:start}
+.sayfa img{display:block;width:104px;height:138px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--cizgi);background:#fff}
+.sayfa .no{position:absolute;left:6px;bottom:6px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;border-radius:8px;padding:1px 7px}
+.sayfa .sil{position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;border:2px solid var(--kart);background:var(--mor);color:#fff;display:grid;place-items:center;padding:0}
+.sayfa .bekle{position:absolute;inset:0;border-radius:10px;background:rgba(255,255,255,.6);display:grid;place-items:center;font-size:13px;color:#13242e}
+.ekle{flex:none;width:104px;height:138px;border:2px dashed var(--soluk);border-radius:10px;background:none;color:var(--soluk);font-weight:700;display:grid;place-content:center;gap:4px;scroll-snap-align:start}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg);border:1px solid var(--cizgi);border-radius:14px;padding:4px;gap:4px;margin:6px 0 14px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:700}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+label.alan{display:block;font-size:14px;font-weight:700;color:var(--soluk)}
+.alan input,.alan textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--cizgi);border-radius:12px;background:var(--bg);padding:12px;font-size:16px;font-weight:400}
+details{margin-top:14px;border-top:1px solid var(--cizgi);padding-top:10px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--kahve);cursor:pointer}
+details p{margin:0 0 8px;font-size:14px;color:var(--soluk)}
+</style>
+<section id="sayfalar" class="kart" hidden>
+  <div class="baslik"><h2><span id="sayfaSay">0</span> sayfa</h2><button class="yazidugme" id="temizle">Hepsini sil</button></div>
+  <div class="seri" id="seri"></div>
+  <div class="seg" role="radiogroup" aria-label="Görünüm">
+    <button role="radio" aria-checked="true" data-g="fotokopi" id="gFotokopi">Fotokopi</button>
+    <button role="radio" aria-checked="false" data-g="renkli" id="gRenkli">Renkli</button>
+  </div>
+  <label class="alan" for="ad">Dosya adı<input id="ad" autocomplete="off" spellcheck="false"></label>
+  <details id="istekKutu">
+    <summary>İsteğe göre çevir</summary>
+    <p>Boş bırakırsan evrak aynen yazıya dökülür. Örnek: "sadece isimleri ve TC numaralarını çıkar", "tablo halinde yaz".</p>
+    <label class="alan" for="istek">İstek<input id="istek" autocomplete="off"></label>
+  </details>
+</section>
+
+<style>
+.durum{display:flex;align-items:center;gap:10px;font-weight:700}
+.cubuk{height:8px;border-radius:4px;background:var(--cizgi);overflow:hidden;margin-top:10px}
+.cubuk i{display:block;height:100%;width:0;background:var(--mor);transition:width .3s}
+.ozet{font-size:14px;color:var(--soluk);margin:4px 0 12px}
+.not{font-size:14px;color:var(--kahve);margin:8px 0 0}
+#metin{min-height:240px;resize:vertical;font-family:"Times New Roman",Georgia,serif;font-size:16px;line-height:1.45}
+.ucluk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ikilik{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ucluk .btn,.ikilik .btn{font-size:15px;min-height:48px;padding:8px}
+</style>
+<section id="pdfKart" class="kart" hidden>
+  <div class="baslik"><h2>PDF hazır</h2></div>
+  <p class="ozet" id="pdfOzet"></p>
+  <div class="ikilik">
+    <button class="btn mor" id="pdfPaylas">Kaydet / Gönder</button>
+    <button class="btn" id="pdfIndir">İndir</button>
+  </div>
+</section>
+
+<section id="isKart" class="kart" hidden>
+  <div class="durum" id="isYazi">Hazırlanıyor…</div>
+  <div class="cubuk"><i id="isCubuk"></i></div>
+</section>
+
+<section id="yaziKart" class="kart" hidden>
+  <div class="baslik"><h2>Yazı</h2><span class="ozet" id="yaziOzet"></span></div>
+  <label class="alan" for="metin">Düzeltebilirsin<textarea id="metin" spellcheck="false"></textarea></label>
+  <p class="not" id="yaziNot" hidden></p>
+  <div class="ucluk">
+    <button class="btn mor" id="kopyala">Kopyala</button>
+    <button class="btn" id="wordIndir">Word</button>
+    <button class="btn" id="yaziPaylas">Gönder</button>
+  </div>
+</section>
+
+<style>
+.kur{border-style:dashed}
+.kur h2{font-size:17px;margin:0 0 4px}
+.kur p{margin:0;font-size:14px;color:var(--soluk)}
+.kur .ikilik{margin-top:10px;display:flex}.kur .ikilik .btn{flex:1}
+</style>
+<section id="kurKart" class="kart kur" hidden>
+  <h2>Uygulama gibi kullan</h2>
+  <p id="kurYazi"></p>
+  <div class="ikilik"><button class="btn dolu" id="kurBtn" hidden>Ana ekrana ekle</button><button class="btn" id="kurKapat">Tamam</button></div>
+</section>
+
+</main>
+
+<style>
+.alt{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--cizgi);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.alt div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.alt .btn{min-height:54px;font-size:17px}
+.perde{position:fixed;inset:0;background:rgba(7,19,26,.55);z-index:10;display:grid;align-items:end}
+.levha{background:var(--kart);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
+.levha h2{margin:0 0 12px;font-size:20px}
+.levha .seg{margin-bottom:6px}
+.levha p{font-size:14px;color:var(--soluk);margin:4px 0 14px}
+.bilgi{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-weight:600;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+</style>
+<nav class="alt" id="alt" hidden><div>
+  <button class="btn mor" id="pdfYap">PDF yap</button>
+  <button class="btn dolu" id="yaziYap">Yazıya dök</button>
+</div></nav>
+
+<div class="perde" id="ayarlar" hidden>
+  <div class="levha" role="dialog" aria-label="Ayarlar">
+    <h2>Ayarlar</h2>
+    <p id="telefonNot" hidden>Yazıya dökme telefonun içinde yapılır; evrak hiçbir yere gönderilmez. El yazısı ve bulanık fotoğrafta hata olabilir, göndermeden önce kontrol et.</p>
+    <div id="yzAyar" hidden>
+    <label class="alan">Okuma yöntemi</label>
+    <div class="seg" role="radiogroup" aria-label="Okuma yöntemi">
+      <button role="radio" aria-checked="true" data-m="oto" id="mOto">Yapay zekâ</button>
+      <button role="radio" aria-checked="false" data-m="telefon" id="mTel">Sadece telefonda</button>
+    </div>
+    <p>Yapay zekâ daha doğru okur; sayfa okunup hemen silinir, hiçbir yerde saklanmaz. "Sadece telefonda" seçilirse evrak telefondan çıkmaz ama el yazısı ve bulanık fotoğrafta hata artar.</p>
+    <label class="alan" for="kod">Erişim kodu<input id="kod" autocomplete="off" spellcheck="false" inputmode="text"></label>
+    <p>Link ile açtıysan kod zaten girilidir.</p>
+    </div>
+    <button class="btn dolu" id="ayarKapat" style="width:100%">Kaydet</button>
+  </div>
+</div>
+
+<div class="bilgi" id="bilgi" role="status" hidden></div>
+
+<input type="file" id="kamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="dosya" accept="image/*,application/pdf,.pdf" multiple hidden>
+
+<script type="module">
+{
+const $ = (i) => document.getElementById(i);
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/";
+const JSPDF = "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js";
+const JSZIP = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+const TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+const EN_FAZLA = 40;
+
+const durum = { sayfalar: [], gorunum: "fotokopi", sayac: 0, pdf: null, mesgul: false };
+
+// ---------- ayarlar ----------
+const sakla = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const oku = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+let anahtar = oku("ec_kod");
+let motor = oku("ec_motor") || "oto";
+const hk = location.hash.match(/k=([\w-]+)/);
+if (hk) { anahtar = hk[1]; sakla("ec_kod", anahtar); }
+let yzKapali = false, yzVar = false;
+
+// ---------- yardımcılar ----------
+let bilgiZaman;
+function bilgi(t) { const b = $("bilgi"); b.textContent = t; b.hidden = false; clearTimeout(bilgiZaman); bilgiZaman = setTimeout(() => (b.hidden = true), 3200); }
+const scriptler = {};
+function scriptYukle(src) {
+  return scriptler[src] ||= new Promise((ok, red) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete scriptler[src]; red(new Error("yuklenemedi")); }; document.head.appendChild(s); });
+}
+function tuval(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function olcekle(src, enFazla) {
+  const w = src.width, h = src.height, s = Math.min(1, enFazla / Math.max(w, h));
+  const c = tuval(w * s, h * s), x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const blobAl = (c, tur, k) => new Promise((ok) => c.toBlob(ok, tur, k));
+function resimAc(blob) {
+  return new Promise((ok, red) => { const u = URL.createObjectURL(blob), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); red(new Error("resim")); }; i.src = u; });
+}
+async function blobTuval(blob) { const i = await resimAc(blob); return olcekle(i, 4000); }
+function kucukYap(c) { const k = olcekle(c, 260); const u = k.toDataURL("image/jpeg", 0.7); k.width = k.height = 0; return u; }
+const bos = (c) => { c.width = c.height = 0; };
+
+// ---------- fotokopi görünümü ----------
+function fotokopi(src) {
+  const w = src.width, h = src.height;
+  const veri = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h);
+  const p = veri.data, n = w * h, g = new Uint8Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) g[i] = (p[j] * 77 + p[j + 1] * 150 + p[j + 2] * 29) >> 8;
+  const B = Math.max(12, Math.round(Math.max(w, h) / 90));
+  const bw = Math.ceil(w / B), bh = Math.ceil(h / B);
+  let zemin = new Float32Array(bw * bh);
+  const ornek = [];
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+    ornek.length = 0;
+    const y1 = Math.min(h, (by + 1) * B), x1 = Math.min(w, (bx + 1) * B);
+    for (let y = by * B; y < y1; y += 3) for (let x = bx * B; x < x1; x += 3) ornek.push(g[y * w + x]);
+    ornek.sort((a, b) => a - b);
+    zemin[by * bw + bx] = ornek[Math.floor(ornek.length * 0.9)] || 255;
+  }
+  const komsu = (a, enBuyuk) => {
+    const o = new Float32Array(a.length);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      let m = 0, t = 0, s = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const yy = y + dy, xx = x + dx;
+        if (yy < 0 || yy >= bh || xx < 0 || xx >= bw) continue;
+        const v = a[yy * bw + xx]; if (v > m) m = v; t += v; s++;
+      }
+      o[y * bw + x] = enBuyuk ? m : t / s;
+    }
+    return o;
+  };
+  zemin = komsu(komsu(komsu(zemin, true), false), false);
+  const LO = 80, K = 255 / (228 - LO);
+  const cikti = new ImageData(w, h), q = cikti.data;
+  for (let y = 0; y < h; y++) {
+    let fy = (y + 0.5) / B - 0.5; if (fy < 0) fy = 0; let y0 = Math.floor(fy); if (y0 > bh - 1) y0 = bh - 1; const y1 = Math.min(bh - 1, y0 + 1), ty = Math.min(1, fy - y0);
+    for (let x = 0; x < w; x++) {
+      let fx = (x + 0.5) / B - 0.5; if (fx < 0) fx = 0; let x0 = Math.floor(fx); if (x0 > bw - 1) x0 = bw - 1; const x1 = Math.min(bw - 1, x0 + 1), tx = Math.min(1, fx - x0);
+      const a = zemin[y0 * bw + x0] * (1 - tx) + zemin[y0 * bw + x1] * tx, b = zemin[y1 * bw + x0] * (1 - tx) + zemin[y1 * bw + x1] * tx;
+      const arka = Math.max(40, a * (1 - ty) + b * ty);
+      let v = (g[y * w + x] / arka) * 255;
+      v = (v - LO) * K; v = v < 0 ? 0 : v > 255 ? 255 : v;
+      const k = (y * w + x) * 4; q[k] = q[k + 1] = q[k + 2] = v; q[k + 3] = 255;
+    }
+  }
+  const c = tuval(w, h); c.getContext("2d").putImageData(cikti, 0, 0);
+  return c;
+}
+
+// ---------- sayfa ekleme ----------
+async function sayfaYap(c, metin, kaynak) {
+  const renk = await blobAl(c, "image/jpeg", 0.9);
+  const s = { id: ++durum.sayac, renk, w: c.width, h: c.height, metin, kaynak, fk: null, kucuk: kucukYap(c), kucukFk: null };
+  bos(c);
+  return s;
+}
+async function fkHazirla(s) {
+  if (s.fk) return s.fk;
+  const c = await blobTuval(s.renk), f = fotokopi(c); bos(c);
+  s.fk = await blobAl(f, "image/jpeg", 0.75); s.kucukFk = kucukYap(f); bos(f);
+  return s.fk;
+}
+let pdfjs;
+async function pdfKutup() {
+  if (!pdfjs) { pdfjs = await import(PDFJS + "pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs"; }
+  return pdfjs;
+}
+async function pdfSayfalar(dosya) {
+  const lib = await pdfKutup();
+  const gorev = lib.getDocument({ data: new Uint8Array(await dosya.arrayBuffer()) });
+  const doc = await gorev.promise;
+  const cik = [];
+  for (let i = 1; i <= doc.numPages && durum.sayfalar.length + cik.length < EN_FAZLA; i++) {
+    const sf = await doc.getPage(i);
+    const v1 = sf.getViewport({ scale: 1 }), olc = Math.min(3, 1800 / Math.max(v1.width, v1.height));
+    const v = sf.getViewport({ scale: olc }), c = tuval(v.width, v.height), x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    await sf.render({ canvas: c, canvasContext: x, viewport: v }).promise;
+    let metin = "";
+    try {
+      const tc = await sf.getTextContent();
+      metin = tc.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join("").replace(/[ \t]+\n/g, "\n").trim();
+    } catch {}
+    cik.push(await sayfaYap(c, metin.length > 40 ? metin : null, "pdf"));
+    sf.cleanup();
+  }
+  try { await gorev.destroy(); } catch {}
+  return cik;
+}
+async function dosyalarEkle(liste) {
+  const dosyalar = [...liste].filter(Boolean);
+  if (!dosyalar.length) return;
+  mesgul(true, "Evrak açılıyor…", 0);
+  let hata = 0, sinir = false;
+  for (let i = 0; i < dosyalar.length; i++) {
+    const d = dosyalar[i];
+    if (durum.sayfalar.length >= EN_FAZLA) { sinir = true; break; }
+    ilerle(`Açılıyor ${i + 1}/${dosyalar.length}`, i / dosyalar.length);
+    try {
+      const pdfMi = d.type === "application/pdf" || /\.pdf$/i.test(d.name || "");
+      if (pdfMi) durum.sayfalar.push(...(await pdfSayfalar(d)));
+      else { const img = await resimAc(d); durum.sayfalar.push(await sayfaYap(olcekle(img, 2000), null, "resim")); }
+      if (!$("ad").value && d.name) $("ad").value = d.name.replace(/\.[^.]+$/, "").slice(0, 60);
+    } catch (e) { hata++; console.error("acilamadi", e); }
+  }
+  mesgul(false);
+  durum.pdf = null; $("pdfKart").hidden = true;
+  ciz();
+  if (hata) bilgi(`${hata} dosya açılamadı. Fotoğraf ya da PDF olduğundan emin ol.`);
+  else if (sinir) bilgi(`En fazla ${EN_FAZLA} sayfa eklenebilir.`);
+  if (durum.gorunum === "fotokopi") kucukleriHazirla();
+}
+async function kucukleriHazirla() {
+  for (const s of durum.sayfalar) if (!s.fk) { await fkHazirla(s); ciz(); }
+}
+
+// ---------- ekran ----------
+function ciz() {
+  const var_ = durum.sayfalar.length > 0;
+  $("bos").hidden = var_; $("sayfalar").hidden = !var_; $("alt").hidden = !var_;
+  $("sayfaSay").textContent = durum.sayfalar.length;
+  const seri = $("seri"); seri.textContent = "";
+  durum.sayfalar.forEach((s, i) => {
+    const d = document.createElement("div"); d.className = "sayfa";
+    const img = document.createElement("img"); img.alt = `Sayfa ${i + 1}`;
+    img.src = durum.gorunum === "fotokopi" && s.kucukFk ? s.kucukFk : s.kucuk; d.appendChild(img);
+    if (durum.gorunum === "fotokopi" && !s.kucukFk) { const b = document.createElement("div"); b.className = "bekle"; b.textContent = "hazırlanıyor"; d.appendChild(b); }
+    const no = document.createElement("span"); no.className = "no"; no.textContent = i + 1; d.appendChild(no);
+    const sil = document.createElement("button"); sil.className = "sil"; sil.setAttribute("aria-label", `Sayfa ${i + 1} sil`);
+    sil.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg>';
+    sil.addEventListener("click", () => { durum.sayfalar = durum.sayfalar.filter((x) => x.id !== s.id); durum.pdf = null; $("pdfKart").hidden = true; ciz(); });
+    d.appendChild(sil); seri.appendChild(d);
+  });
+  const ek = document.createElement("button"); ek.className = "ekle";
+  ek.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin:auto"><path d="M12 5v14M5 12h14"/></svg><span>Sayfa ekle</span>';
+  ek.addEventListener("click", () => $("dosya").click());
+  seri.appendChild(ek);
+}
+function mesgul(acik, yazi, oran) {
+  durum.mesgul = acik; $("isKart").hidden = !acik;
+  $("pdfYap").disabled = $("yaziYap").disabled = acik;
+  if (acik) ilerle(yazi, oran || 0);
+}
+function ilerle(yazi, oran) { $("isYazi").textContent = yazi; $("isCubuk").style.width = Math.round(Math.max(0.03, Math.min(1, oran)) * 100) + "%"; }
+function gorunumSec(g) {
+  durum.gorunum = g; durum.pdf = null; $("pdfKart").hidden = true;
+  $("gFotokopi").setAttribute("aria-checked", g === "fotokopi"); $("gRenkli").setAttribute("aria-checked", g === "renkli");
+  ciz(); if (g === "fotokopi") kucukleriHazirla();
+}
+function dosyaAdi(uzanti) {
+  const ad = ($("ad").value || "").trim().replace(/[\\/:*?"<>|#%&{}$!'@+=`]+/g, " ").replace(/\s+/g, " ").trim();
+  const t = new Date(), gun = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  return (ad || `Evrak ${gun}`) + "." + uzanti;
+}
+const boyut = (b) => (b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+
+// ---------- kaydet / gönder ----------
+function indir(blob, ad) {
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = ad; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function paylas(blob, ad) {
+  const f = new File([blob], ad, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: ad }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  indir(blob, ad);
+}
+
+// ---------- PDF ----------
+async function pdfYap() {
+  if (durum.mesgul || !durum.sayfalar.length) return;
+  mesgul(true, "PDF hazırlanıyor…", 0.05);
+  try {
+    await scriptYukle(JSPDF);
+    const { jsPDF } = window.jspdf;
+    let doc;
+    for (let i = 0; i < durum.sayfalar.length; i++) {
+      const s = durum.sayfalar[i];
+      ilerle(`PDF hazırlanıyor ${i + 1}/${durum.sayfalar.length}`, (i + 0.5) / durum.sayfalar.length);
+      const blob = durum.gorunum === "fotokopi" ? await fkHazirla(s) : s.renk;
+      const veri = new Uint8Array(await blob.arrayBuffer());
+      const yatay = s.w > s.h, W = yatay ? 297 : 210, H = yatay ? 210 : 297, m = 6;
+      if (!doc) doc = new jsPDF({ orientation: yatay ? "l" : "p", unit: "mm", format: "a4", compress: true });
+      else doc.addPage("a4", yatay ? "l" : "p");
+      const o = Math.min((W - 2 * m) / s.w, (H - 2 * m) / s.h), iw = s.w * o, ih = s.h * o;
+      doc.addImage(veri, "JPEG", (W - iw) / 2, (H - ih) / 2, iw, ih, `s${s.id}${durum.gorunum}`, "FAST");
+    }
+    doc.setProperties({ title: dosyaAdi("pdf").replace(/\.pdf$/, ""), creator: "Evrak Çevir" });
+    durum.pdf = { blob: doc.output("blob"), ad: dosyaAdi("pdf") };
+    $("pdfOzet").textContent = `${durum.sayfalar.length} sayfa · ${boyut(durum.pdf.blob.size)} · ${durum.gorunum === "fotokopi" ? "fotokopi görünümü" : "renkli"}`;
+    $("pdfKart").hidden = false;
+    $("pdfKart").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) {
+    bilgi("PDF yapılamadı. İnternet bağlantısını kontrol edip tekrar dene.");
+  }
+  mesgul(false);
+}
+
+// ---------- yazıya dökme ----------
+async function yzOku(s, istek) {
+  const c = await blobTuval(s.renk), k = olcekle(c, 1600); bos(c);
+  const resim = k.toDataURL("image/jpeg", 0.85); bos(k);
+  const r = await fetch("api/oku", { method: "POST", headers: { "Content-Type": "application/json", "x-anahtar": anahtar }, body: JSON.stringify({ resim, istek }) });
+  if (!r.ok) { const e = new Error("yz"); e.durum = r.status; throw e; }
+  const j = await r.json();
+  if (typeof j.metin !== "string") throw new Error("yz");
+  return j.metin;
+}
+let tess, tessSira = 0, tessToplam = 1;
+const sureli = (p, ms) => Promise.race([p, new Promise((_, red) => setTimeout(() => red(new Error("zaman")), ms))]);
+async function telefondaOku(s, sira, toplam) {
+  tessSira = sira; tessToplam = toplam;
+  if (!tess) {
+    ilerle("Telefonda okuma hazırlanıyor (ilk seferde biraz sürer)…", (sira + 0.1) / toplam);
+    await scriptYukle(TESS);
+    tess = await sureli(window.Tesseract.createWorker("tur", 1, {
+      logger: (m) => { if (m.status === "recognizing text") ilerle(`Sayfa ${tessSira + 1}/${tessToplam} telefonda okunuyor…`, (tessSira + m.progress) / tessToplam); },
+    }), 120000).catch((e) => { tess = null; throw e; });
+  }
+  const { data } = await sureli(tess.recognize(await fkHazirla(s)), 180000);
+  return (data.text || "").trim();
+}
+async function yaziyaDok() {
+  if (durum.mesgul || !durum.sayfalar.length) return;
+  const istek = ($("istek").value || "").trim();
+  const toplam = durum.sayfalar.length, parcalar = [];
+  let telefonda = 0, hazirMetin = 0;
+  mesgul(true, "Okunuyor…", 0.03);
+  try {
+    for (let i = 0; i < toplam; i++) {
+      const s = durum.sayfalar[i];
+      ilerle(`Sayfa ${i + 1}/${toplam} okunuyor…`, (i + 0.15) / toplam);
+      let t = null;
+      if (s.metin && !istek) { t = s.metin; hazirMetin++; }
+      if (t == null && yzVar && motor === "oto" && anahtar && !yzKapali) {
+        try { t = await yzOku(s, istek); }
+        catch (e) { if ([401, 402, 403, 404, 405, 503].includes(e.durum)) yzKapali = true; }
+      }
+      if (t == null) { t = await telefondaOku(s, i, toplam); telefonda++; }
+      parcalar.push(t);
+    }
+    const metin = toplam > 1 ? parcalar.map((t, i) => (i ? `\n\n— Sayfa ${i + 1} —\n\n` : "") + t).join("") : parcalar[0];
+    $("metin").value = metin;
+    $("yaziOzet").textContent = `${toplam} sayfa`;
+    const n = $("yaziNot");
+    if (telefonda) { n.hidden = false; n.textContent = istek && telefonda === toplam ? "Telefonda okundu; özel istek bu yöntemde uygulanmaz. Hata olabilir, göndermeden önce kontrol et." : "Telefonda okundu. Hata olabilir, göndermeden önce kontrol et."; }
+    else n.hidden = true;
+    $("yaziKart").hidden = false;
+    $("yaziKart").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    console.error("okunamadi", e);
+    bilgi("Okunamadı. İnternet bağlantısını kontrol edip tekrar dene.");
+  }
+  mesgul(false);
+}
+
+// ---------- Word ----------
+const xml = (t) => t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function wordYap(metin) {
+  await scriptYukle(JSZIP);
+  const z = new window.JSZip(), bas = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", R = "http://schemas.openxmlformats.org/package/2006/relationships";
+  z.file("[Content_Types].xml", `${bas}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`);
+  z.file("_rels/.rels", `${bas}<Relationships xmlns="${R}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  z.file("word/_rels/document.xml.rels", `${bas}<Relationships xmlns="${R}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  z.file("word/styles.xml", `${bas}<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`);
+  const p = metin.split(/\r?\n/).map((l) => `<w:p><w:r><w:t xml:space="preserve">${xml(l)}</w:t></w:r></w:p>`).join("");
+  z.file("word/document.xml", `${bas}<w:document xmlns:w="${W}"><w:body>${p}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return z.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+let word = null;
+
+// ---------- kurulum ipucu ----------
+let kurIstem = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); kurIstem = e; kurGoster(); });
+function kurGoster() {
+  const kurulu = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (kurulu || oku("ec_kur_kapat")) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("kurYazi").textContent = kurIstem
+    ? "Telefonuna uygulama olarak ekle; simgeye dokununca doğrudan açılsın."
+    : ios ? "Safari'de alttaki Paylaş düğmesine, sonra \"Ana Ekrana Ekle\"ye dokun. Simgesi uygulama gibi ana ekranda durur."
+          : "Tarayıcı menüsünden (⋮) \"Ana ekrana ekle\"yi seç. Simgesi uygulama gibi ana ekranda durur.";
+  $("kurBtn").hidden = !kurIstem; $("kurKart").hidden = false;
+}
+
+// ---------- olaylar ----------
+$("kameraBtn").addEventListener("click", () => $("kamera").click());
+$("dosyaBtn").addEventListener("click", () => $("dosya").click());
+for (const id of ["kamera", "dosya"]) $(id).addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; dosyalarEkle(f); });
+$("temizle").addEventListener("click", () => { durum.sayfalar = []; durum.pdf = null; $("pdfKart").hidden = $("yaziKart").hidden = true; $("ad").value = ""; ciz(); });
+$("gFotokopi").addEventListener("click", () => gorunumSec("fotokopi"));
+$("gRenkli").addEventListener("click", () => gorunumSec("renkli"));
+$("pdfYap").addEventListener("click", pdfYap);
+$("yaziYap").addEventListener("click", yaziyaDok);
+$("pdfPaylas").addEventListener("click", () => durum.pdf && paylas(durum.pdf.blob, durum.pdf.ad));
+$("pdfIndir").addEventListener("click", () => durum.pdf && indir(durum.pdf.blob, durum.pdf.ad));
+$("metin").addEventListener("input", () => (word = null));
+$("kopyala").addEventListener("click", async () => {
+  const t = $("metin").value;
+  try { await navigator.clipboard.writeText(t); bilgi("Kopyalandı. İstediğin yere yapıştırabilirsin."); }
+  catch { $("metin").focus(); $("metin").select(); try { document.execCommand("copy"); bilgi("Kopyalandı."); } catch { bilgi("Yazıyı basılı tutup kopyala."); } }
+});
+$("wordIndir").addEventListener("click", async () => {
+  try { if (!word) word = await wordYap($("metin").value); await paylas(word, dosyaAdi("docx")); }
+  catch { bilgi("Word dosyası yapılamadı. Tekrar dene."); }
+});
+$("yaziPaylas").addEventListener("click", async () => {
+  const t = $("metin").value;
+  if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  $("kopyala").click();
+});
+$("kurBtn").addEventListener("click", async () => { if (kurIstem) { kurIstem.prompt(); await kurIstem.userChoice.catch(() => {}); kurIstem = null; } $("kurKart").hidden = true; });
+$("kurKapat").addEventListener("click", () => { sakla("ec_kur_kapat", "1"); $("kurKart").hidden = true; });
+function motorSec(m) { motor = m; $("mOto").setAttribute("aria-checked", m === "oto"); $("mTel").setAttribute("aria-checked", m === "telefon"); }
+$("mOto").addEventListener("click", () => motorSec("oto"));
+$("mTel").addEventListener("click", () => motorSec("telefon"));
+$("ayarAc").addEventListener("click", () => { $("kod").value = anahtar; motorSec(motor); $("yzAyar").hidden = !yzVar; $("telefonNot").hidden = yzVar; $("ayarlar").hidden = false; });
+fetch("api/oku").then((r) => (r.ok ? r.json() : null)).then((j) => { yzVar = Boolean(j && j.hazir); }).catch(() => {});
+$("ayarKapat").addEventListener("click", () => { anahtar = ($("kod").value || "").trim(); sakla("ec_kod", anahtar); sakla("ec_motor", motor); yzKapali = false; $("ayarlar").hidden = true; bilgi("Kaydedildi."); });
+$("ayarlar").addEventListener("click", (e) => { if (e.target.id === "ayarlar") $("ayarlar").hidden = true; });
+
+// WhatsApp'tan "Paylaş → Evrak Çevir" ile gelen dosyalar (Android)
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("paylasim")) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  try {
+    const c = await caches.open("ec-paylasim"), liste = [];
+    for (const k of await c.keys()) {
+      const r = await c.match(k), b = await r.blob();
+      liste.push(new File([b], decodeURIComponent(r.headers.get("X-Ad") || "evrak"), { type: b.type }));
+      await c.delete(k);
+    }
+    dosyalarEkle(liste);
+  } catch { bilgi("Paylaşılan dosya alınamadı; Dosya seç ile ekle."); }
+})();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+setTimeout(kurGoster, 1500);
+ciz();
+}
+</script>
+</body>
+</html>
